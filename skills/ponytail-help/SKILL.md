@@ -29,7 +29,7 @@ Level sticks until changed or session end.
 | **ponytail-audit** | `/ponytail-audit` | The same quality review for the whole repo, ranked. |
 | **ponytail-debt** | `/ponytail-debt` | Harvest `shortcut:` comments into a tracked ledger. |
 | **ponytail-gain** | `/ponytail-gain` | Measured-impact scoreboard: less code, less cost, more speed. |
-| **ponytail-task-to-pr** | `/ponytail-task-to-pr` | A task in, a reviewed GitHub PR out: code, PR, then review rounds until nothing is left. Runs only when you call it. |
+| **ponytail-task-to-pr** | `/ponytail-task-to-pr` | A task in, a reviewed GitLab merge request out: code, MR, then review rounds until nothing is left. Runs only when you call it. |
 | **ponytail-help** | `/ponytail-help` | This card. |
 
 In Codex CLI and the IDE extension, invoke skills with `$ponytail:ponytail`,

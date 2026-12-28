@@ -1,42 +1,46 @@
 ---
 name: ponytail-task-to-pr
 description: >
-  Turns a task into a GitHub PR, then reviews and fixes it until nothing is
-  left: worktree, branch, code, tests, PR, and up to 10 review rounds, each
+  Turns a task into a GitLab merge request (MR), then reviews and fixes it until nothing is
+  left: worktree, branch, code, tests, MR, and up to 10 review rounds, each
   with a fresh ponytail-review agent that posts inline comments, which get
-  fixed, answered and resolved. Pushes and posts on GitHub, so run it only
+  fixed, answered and resolved. Pushes and posts on GitLab, so run it only
   when the user calls /ponytail-task-to-pr by name, never on your own.
   Accepts a ticket URL or ID, plain text, or the task discussed in the chat,
-  or a PR link to continue an open PR.
+  or an MR link to continue an open MR.
 disable-model-invocation: true
 ---
 
-# Task to PR
+# Task to MR
 
-Take one task from request to a clean, reviewed PR. Leave the PR open for
+Take one task from request to a clean, reviewed MR. Leave the MR open for
 the user to merge.
 
-Needs git, a GitHub repo, the `gh` CLI signed in, and the `ponytail-review`
-skill, which ships with ponytail.
+Needs git, a GitLab repo, the `glab` CLI signed in (`glab auth status`), and
+the `ponytail-review` skill, which ships with ponytail. Run `glab` inside the
+repo: it takes the GitLab host, also a self-managed one, from the git remote.
+The `glab mr note` subcommands are marked experimental. If one fails, check its
+`--help`, or use `glab api` with GitLab's merge request discussions API.
 
 ## 1. Get the task
 
-- Argument is a link to an open PR: continue that PR, open no new one. The
-  task is what is still open on it. Read it with `gh pr view <n> --comments`.
-  Step 2: work on the PR's branch, in the worktree that already has it
+- Argument is a link to an open MR: continue that MR, open no new one. The
+  task is what is still open on it. `<n>` below is the number at the end of
+  the link. Read it with `glab mr view <n> --comments`.
+  Step 2: work on the MR's branch, in the worktree that already has it
   (`git worktree list`), else in a new worktree; create no branch. Skip
   step 3. Step 4: fill the decisions list from findings already rejected on
-  the PR, start the round counter one past the highest
+  the MR, start the round counter one past the highest
   `ponytail-review (round N)` there, do 4b and 4c first, then go on with 4a.
-- Argument is a URL or ticket ID: read the ticket. GitHub issue:
-  `gh issue view <n> --comments`. Any other system (BrainJar, Notion, Linear,
+- Argument is a URL or ticket ID: read the ticket. GitLab issue:
+  `glab issue view <n> --comments`. Any other system (BrainJar, Notion, Linear,
   Jira, ...): use the connector or MCP tool for it. No tool for that system:
   ask the user to paste the ticket text. Never guess ticket content.
 - Argument is plain text, or there is no argument: the task is that text plus
   what was discussed in the conversation.
 - Restate the task in one or two sentences and give the plan in plain words.
-  Say that the plan includes pushing the branch, opening the PR, publishing
-  reviews, and replying to and resolving comments on GitHub. Wait for the
+  Say that the plan includes pushing the branch, opening the MR, publishing
+  reviews, and replying to and resolving comments on GitLab. Wait for the
   user's go, then carry out the approved workflow. Ask before expanding its
   scope.
 
@@ -47,18 +51,20 @@ skill, which ships with ponytail.
   Different paths identify a linked worktree.
 - Otherwise create a worktree from the up-to-date default branch: with your
   host's worktree tool if it has one, else `git worktree add`. If your host
-  can link a worktree or PR to the chat (Codex desktop: `create_attachment`),
+  can link a worktree or MR to the chat (Codex desktop: `create_attachment`),
   do it.
 - Always create a feature branch. Follow the repo's branch naming if it has
   one, else `feat/<ticket-id>-<short-slug>` or `fix/<short-slug>`.
 
-## 3. Implement and open the PR
+## 3. Implement and open the MR
 
 - Implement the task. Run the tests and linters the repo has. Gate on exit
   code.
-- Commit, push, and open the PR with `gh pr create --body-file "<file>"`.
-  Follow the repo's PR template. Include what changed, why, how it was tested,
-  and a link to the ticket if there is one.
+- Commit, push, and open the MR with
+  `glab mr create --title "<title>" --description-file "<file>" --push --yes`.
+  Follow the repo's MR template (`.gitlab/merge_request_templates/`). Include
+  what changed, why, how it was tested, and a link to the ticket if there is
+  one.
 
 ## 4. Review loop
 
@@ -80,49 +86,50 @@ reviews with fresh eyes, and wait for its answer:
 
 Its prompt:
 
-> Review PR `<url>`. The code is checked out at `<worktree path>`. This is
-> review round `<N>`. Change no code. The user approved posting this review
-> on the PR.
-> 1. Apply the `ponytail-review` skill to the PR: load it with your skill
+> Review MR `<url>`. The code is checked out at `<worktree path>`; run every
+> command there. This is review round `<N>`. Change no code. The user approved
+> posting this review on the MR. Do not approve or merge the MR.
+> 1. Apply the `ponytail-review` skill to the MR: load it with your skill
 >    tool, or read `<path of ponytail-review/SKILL.md, in the same skills
 >    folder as this skill>`.
 > 2. These decisions are already made. Do not report them again unless you
 >    have a new concrete case: `<decisions list, or "none">`.
-> 3. Post all findings as ONE GitHub review with event `COMMENT`: write the
->    JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}`
->    to a temp file and run
->    `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`.
->    One inline comment per finding, on the line it is about (`start_line`
->    plus `line` for a range). Every comment body starts with
+> 3. Post each finding as its own inline comment, on the line it is about.
+>    Write the body to a temp file and run
+>    `glab mr note create <n> --file <path> --line <line> < <body file>`
+>    (`--line <first>:<last>` for a range, `--old-line <line>` for a removed
+>    line). Every comment body starts with
 >    `**ponytail-review (round <N>): <Must fix|Should fix|Nice to have>**`
 >    and then has the four parts of the finding.
-> 4. GitHub rejects the whole review if one comment sits on a line that is
->    not part of the PR diff. Check each line against `gh pr diff <n>`. A
->    finding outside the diff goes on the nearest changed line it belongs
->    to, or into the review body.
-> 5. No findings: post a review with only the body
->    `ponytail-review (round <N>): no findings.`
-> 6. Answer with the number of findings per group and the review URL.
+> 4. The line must be part of the MR diff. Check each line against
+>    `glab mr diff <n> --raw`. A finding outside the diff goes on the nearest
+>    changed line it belongs to, or into a thread without `--file` and
+>    `--line`. Comments are posted one by one: if one fails, fix and repeat
+>    only that one.
+> 5. No findings: post only this comment:
+>    `glab mr note create <n> --resolvable=false -m "ponytail-review (round <N>): no findings."`
+> 6. Answer with the number of findings per group and the MR URL.
 
 ### 4b. Collect everything open
 
-Collect review threads, review bodies, and PR comments from all authors, not
-only the review agent's.
+Collect threads and plain comments from all authors, not only the review
+agent's.
 
 ```bash
-gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=<n> -f query='
-query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$pr){
-  reviewThreads(first:100){nodes{id isResolved isOutdated path line
-    comments(first:50){nodes{author{login} body url}}}}
-  reviews(first:50){nodes{author{login} body state submittedAt url}}
-  comments(first:100){nodes{author{login} body createdAt url}}}}}'
+glab mr note list <n> --state unresolved -F json   # open threads
+glab mr note list <n> --type general -F json       # comments not on a line
 ```
 
-- Unresolved `reviewThreads`: every one needs an answer.
-- Review bodies and plain PR comments: every one that asks for something and
-  that you have not answered yet.
+Each entry is a discussion: `id` is the discussion ID, and `notes` holds the
+comments with `body`, `author.username`, `resolvable`, `resolved` and
+`position`.
+
+- Unresolved threads: every one needs an answer.
+- Plain comments (`resolvable` is false): every one that asks for something
+  and that you have not answered yet.
 - A comment is from the review agent only if its body starts with
-  `**ponytail-review`. Everything else is from a human or another tool.
+  `**ponytail-review` or `ponytail-review (round`. Everything else is from a
+  human or another tool.
 
 ### 4c. Judge, fix, answer, resolve
 
@@ -133,7 +140,7 @@ For each open item decide one of:
 - **False positive:** the reviewer is wrong. Prove it with a concrete case
   from the code.
 - **Intended:** a product or design decision the reviewer did not know
-  (from the ticket, the conversation, the repo docs, earlier PRs).
+  (from the ticket, the conversation, the repo docs, earlier MRs).
 
 Do not accept a finding just because it was written down, and do not reject
 one just because it is extra work. Cannot tell if something was intended:
@@ -143,20 +150,23 @@ Then, in this order:
 
 1. Run tests, commit, push. Normal commits, no force push, so comments stay
    on their lines.
-2. Answer EVERY item on GitHub, in plain English:
+2. Answer EVERY item on GitLab, in plain English:
    - fixed: `Fixed in <short sha>: <what changed>.`
    - false positive or intended: the reason in one or two sentences.
 
    Thread reply:
    ```bash
-   gh api graphql -f id='<thread id>' -F 'body=@<file>' -f query='mutation($id:ID!,$body:String!){addPullRequestReviewThreadReply(input:{pullRequestReviewThreadId:$id,body:$body}){comment{url}}}'
+   glab mr note create <n> --reply <discussion id> < <file>
    ```
-   Review body or plain PR comment (cannot be resolved, only answered):
-   write the point and the answer to a file and run
-   `gh pr comment <n> --body-file "<file>"`.
+   Plain comment (cannot be resolved, only answered): write the point and the
+   answer to a file and run the line below. Without `--resolvable=false` the
+   answer would itself open a new unresolved thread.
+   ```bash
+   glab mr note create <n> --resolvable=false < <file>
+   ```
 3. Resolve the thread:
    ```bash
-   gh api graphql -f id='<thread id>' -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}'
+   glab mr note resolve <n> <discussion id>
    ```
    One exception: a thread from a **human** that you rejected (false
    positive or intended) gets the answer but stays OPEN, so the person can
@@ -174,6 +184,6 @@ Then, in this order:
 
 ## 5. Report
 
-PR link, number of rounds, what was fixed, what was rejected and why,
+MR link, number of rounds, what was fixed, what was rejected and why,
 which human threads are still open and waiting for an answer, and that
-the PR is open for the user to merge.
+the MR is open for the user to merge.

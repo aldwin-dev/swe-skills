@@ -6,7 +6,7 @@ Claude Code skills for software engineering.
 |---|---|
 | [asd-ste100](skills/asd-ste100/SKILL.md) | Rewrites dense or ambiguous English using the rules of Simplified Technical English (ASD-STE100). |
 | [fret-formalize](skills/fret-formalize/SKILL.md) | Interviews you about vague requirements, then writes them in FRETish and has NASA's FRET check and formalize them. |
-| [ponytail](skills/ponytail/SKILL.md) and six `ponytail-*` skills | Makes Claude write the smallest change that fully solves the task, plus review, audit and task-to-PR commands. |
+| [ponytail](skills/ponytail/SKILL.md) and six `ponytail-*` skills | Makes Claude write the smallest change that fully solves the task, plus review, audit and task-to-merge-request (GitLab) commands. |
 
 ## asd-ste100
 
@@ -89,8 +89,18 @@ for d in "$PWD"/skills/ponytail*; do
 done
 ```
 
-`ponytail-task-to-pr` also needs the `gh` CLI, signed in. It pushes branches and
-posts on GitHub, and runs only when you call it by name.
+`ponytail-task-to-pr` works with GitLab, not GitHub. It opens a merge request, and
+keeps its original name. It needs GitLab's `glab` CLI, signed in:
+
+```
+brew install glab
+glab auth login                                 # gitlab.com
+glab auth login --hostname gitlab.example.com   # your own GitLab server
+```
+
+It pushes branches and posts on GitLab, and runs only when you call it by name.
+Its `glab mr note` commands are marked experimental by GitLab; they were written
+against glab 1.141.0.
 
 ### Skills only, not the plugin
 
@@ -103,7 +113,11 @@ For the full plugin, run `/plugin marketplace add DietrichGebert/ponytail` and t
 
 ### Source
 
-The skill files are unmodified copies from
+The skill files are copies from
 [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) at commit
 `c01848810e995f356b91dfcf5d1d24fa8c5dda67` (v5.4.0 plus 4 commits), by Dietrich
 Gebert, under the [MIT license](skills/ponytail/LICENSE), which covers all seven.
+
+Changed here: `ponytail-task-to-pr` uses GitLab instead of GitHub, and
+`ponytail-review` and `ponytail-help` mention merge requests. The other four are
+unmodified.

@@ -5,7 +5,7 @@ description: >
   under real load, is risky code tested, is it fast enough, and is every line
   needed. Reads the connected code, not only the diff. Each finding is
   explained in plain English. Use for "review this", "code review", "review
-  the last commit", "review my PR", "is this over-engineered", /ponytail-review.
+  the last commit", "review my PR", "review my MR", "is this over-engineered", /ponytail-review.
 ---
 
 Review a change like the senior developer who will be paged when it breaks.
@@ -16,7 +16,7 @@ This is a report the user asked for, so give it in full.
 ## 1. Understand first
 
 - Review what the user names: uncommitted or staged changes, a branch, a PR
-  link, or files. Nothing named: the uncommitted changes, or the last commit
+  or MR link (GitLab: `glab mr diff <n> --raw`), or files. Nothing named: the uncommitted changes, or the last commit
   if there are none.
 - Read the diff, then the code it touches: callers of every changed function,
   the functions it calls, the tests, the README.
