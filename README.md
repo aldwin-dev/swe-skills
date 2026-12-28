@@ -5,6 +5,7 @@ Claude Code skills for software engineering.
 | Skill | What it does |
 |---|---|
 | [asd-ste100](skills/asd-ste100/SKILL.md) | Rewrites dense or ambiguous English using the rules of Simplified Technical English (ASD-STE100). |
+| [ast-stress-test](skills/ast-stress-test/SKILL.md) | Searches a simulation, such as one built in NASA Trick, for the likeliest ways a control system can fail. |
 | [fret-formalize](skills/fret-formalize/SKILL.md) | Interviews you about vague requirements, then writes them in FRETish and has NASA's FRET check and formalize them. |
 | [ponytail](skills/ponytail/SKILL.md) and six `ponytail-*` skills | Makes Claude write the smallest change that fully solves the task, plus review, audit and task-to-merge-request (GitLab) commands. |
 
@@ -28,6 +29,25 @@ This is an unmodified copy of
 `d0840dcf1696a499e86b80a1f49af674b53f419c` (version 0.4.1), by Dustin Yuchen Teng,
 under the [MIT license](skills/asd-ste100/LICENSE). It does not update itself; to
 update, copy in a newer version from that repository.
+
+## ast-stress-test
+
+### Setup
+
+From this clone, link the skill into Claude Code, then test the search script. It needs
+Python 3 with `cma` and `numpy`:
+
+```
+mkdir -p ~/.claude/skills
+[ -e ~/.claude/skills/ast-stress-test ] || ln -s "$PWD/skills/ast-stress-test" ~/.claude/skills/ast-stress-test
+python3 -m venv .venv && .venv/bin/pip install cma numpy
+.venv/bin/python skills/ast-stress-test/scripts/ast_search.py --selftest
+```
+
+### Use
+
+Ask Claude "tell me what to follow up on". Open work is listed in
+[FOLLOWUPS.md](skills/ast-stress-test/FOLLOWUPS.md).
 
 ## fret-formalize
 
