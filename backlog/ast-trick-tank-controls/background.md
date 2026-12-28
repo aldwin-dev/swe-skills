@@ -2,7 +2,7 @@
 
 Findings from 2026-12-28. Recheck maintenance status before relying on it.
 
-## Decision
+## Recommendation
 
 Use the AST method with a small CMA-ES search around the existing Trick simulation. Do not
 depend on AdaStress or the Stanford toolbox.
@@ -31,6 +31,6 @@ reinforcement learning only if CMA-ES stalls.
 - **[FRET](https://github.com/NASA-SW-VnV/fret)**: states what the system shall do. Its
   requirements can define the failure limits. See the `fret-formalize` skill.
 - **[IKOS](https://github.com/NASA-SW-VnV/ikos)**: static analyzer for C/C++ bugs. Possible
-  fit for the controller code, and a candidate for its own skill here.
+  fit for the controller code.
 - **[CoCoSim](https://github.com/NASA-SW-VnV/CoCoSim)**: analyzes Simulink models. Only
   relevant if part of the controller is in Simulink.

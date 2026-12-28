@@ -1,18 +1,9 @@
----
-name: ast-stress-test
-description: "Find the likeliest ways a simulated control system can fail, using Adaptive Stress Testing (AST) with a CMA-ES search around the simulation, especially one built in NASA Trick. Use when the user wants to stress test a controller against a plant model, search for worst-case or likeliest failure scenarios, go beyond Monte Carlo, set up AST or AdaStress, or continue the tank pressurization / cryogenic / propellant management testing work, including 'tell me what to follow up on' for it."
----
-
 # Adaptive stress testing of a simulated control system
 
 AST searches the random inputs of a simulation (sensor noise, valve lag, heat leak)
 for the most probable combination that makes the system fail. Monte Carlo answers
 "how often does it fail?"; AST answers "what is the likeliest way it fails?".
 Failures found per run in AST are not a failure rate.
-
-If the user asks what to follow up on, read [FOLLOWUPS.md](FOLLOWUPS.md) first.
-For Trick, read [references/trick.md](references/trick.md). For why this approach was
-chosen over AdaStress and other tools, read [references/background.md](references/background.md).
 
 ## Method
 
@@ -36,7 +27,7 @@ This needs no neural network, no Julia and no step-by-step control of the simula
    these numbers.
 3. **Check the simulation.** Same input twice must give the same margin. Record the
    time per run.
-4. **Write the adapter** described at the top of `scripts/ast_search.py`.
+4. **Write the adapter** described at the top of `ast_search.py`.
 5. **Test the search.** Tighten the limit until failure is easy, and confirm it is found.
 6. **Run random, then CMA-ES, with the same number of runs.** If CMA-ES does not beat
    random, fix the margin calculation before going on.
@@ -46,9 +37,9 @@ This needs no neural network, no Julia and no step-by-step control of the simula
 
 ```
 python3 -m venv .venv && .venv/bin/pip install cma numpy
-.venv/bin/python scripts/ast_search.py --selftest
-.venv/bin/python scripts/ast_search.py adapter.py --method random --out results
-.venv/bin/python scripts/ast_search.py adapter.py --method cma --out results
+.venv/bin/python ast_search.py --selftest
+.venv/bin/python ast_search.py adapter.py --method random --out results
+.venv/bin/python ast_search.py adapter.py --method cma --out results
 ```
 
 Every run is logged to a `.jsonl` file in the output folder, with its own work folder.
