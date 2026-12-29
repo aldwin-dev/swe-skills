@@ -7,6 +7,7 @@ Claude Code skills for software engineering.
 | [asd-ste100](skills/asd-ste100/SKILL.md) | Rewrites dense or ambiguous English using the rules of Simplified Technical English (ASD-STE100). |
 | [fret-formalize](skills/fret-formalize/SKILL.md) | Interviews you about vague requirements, then writes them in FRETish and has NASA's FRET check and formalize them. |
 | [follow-ups](skills/follow-ups/SKILL.md) | Keeps a backlog of things to follow up on, with the context a new session needs to continue. |
+| [nasa-se](skills/nasa-se/SKILL.md) | Applies NASA systems engineering processes (NPR 7123.1D): requirements, verification, risk, technical reviews and trade studies. |
 | [ponytail](skills/ponytail/SKILL.md) and six `ponytail-*` skills | Makes Claude write the smallest change that fully solves the task, plus review, audit and task-to-merge-request (GitLab) commands. |
 
 ## asd-ste100
@@ -98,6 +99,34 @@ Link it, do not copy it: the skill finds the backlog through the link.
 - "Mark that done"
 
 Items are stored in [backlog](backlog), one folder each, for all projects.
+
+## nasa-se
+
+### Setup
+
+There is nothing to build. From this clone, link the skill into Claude Code:
+
+```
+mkdir -p ~/.claude/skills
+[ -e ~/.claude/skills/nasa-se ] || ln -s "$PWD/skills/nasa-se" ~/.claude/skills/nasa-se
+```
+
+### Limits
+
+The skill was written as part of the larger Jerry framework, which is not included here.
+It refers to some Jerry files that are missing, such as `docs/governance/JERRY_CONSTITUTION.md`
+and `.context/templates/adversarial/`, so its "adversarial quality mode" is incomplete.
+It saves its output under `projects/${JERRY_PROJECT}/`; tell Claude where to write instead
+if you do not use that layout. Its guidance is AI-generated and is not official NASA guidance.
+
+### Source
+
+This is an unmodified copy of `skills/nasa-se` from
+[geekatron/jerry](https://github.com/geekatron/jerry) at commit
+`fb5ead0ec471258eddbad2a7a0d9f154c3fb97d2` (version 1.2.0), by Adam Nowak, under the
+[Apache 2.0 license](skills/nasa-se/LICENSE). It was fetched with
+`npx skillfish add geekatron/jerry nasa-se`; the `LICENSE` and `NOTICE` files were added
+from the same repository.
 
 ## ponytail
 
